@@ -1,0 +1,385 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>System Analysis Portal</title>
+<meta name="claude:search" content="Clickable prototype of a system analysis portal for ICT assessments. Shows a dashboard, projects, a scored health check, gaps, requirements and a one-page printable report, all on sample data. A person scores questions from 1 to 5, edits gaps, approves requirements and switches between English and Bahasa Melayu. White app layout with a deep blue side menu and red, amber and green score cells.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;700;800&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#10151f);--panel:light-dark(#f3f5f9,#1a212e);--ink:light-dark(#111a2b,#edf1f8);--mute:light-dark(#526075,#a5b1c4);--line:light-dark(#d5dbe5,#323c4d);--side:light-dark(#0c2d6b,#0a1a3c);--acc:light-dark(#0a55e0,#7fb0ff);--accink:light-dark(#fff,#0a1a3c);
+--rb:light-dark(#fbd5d1,#5a1e1b);--ri:light-dark(#7d1610,#ffd9d5);--rs:light-dark(#cf3029,#f0665e);--ab:light-dark(#ffe6ad,#553d06);--ai:light-dark(#5e4000,#ffe5ab);--as:light-dark(#eda100,#f0b429);--gb:light-dark(#cdeed6,#144726);--gi:light-dark(#0d4f24,#cff3d9);--gs:light-dark(#178a3e,#3cbf68);--nb:light-dark(#e6eaf1,#2a3344)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Figtree,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,p{margin:0}h1{font-size:clamp(26px,3.4vw,38px);line-height:1.1;font-weight:800;letter-spacing:-.01em;text-wrap:balance}h2{font-size:20px;line-height:1.25;font-weight:700}h3{font-size:16px;font-weight:700}
+button,input,select,textarea{font:inherit;color:inherit}
+button,.btn{min-height:44px;padding:8px 16px;border:1px solid var(--line);border-radius:8px;background:var(--bg);font-weight:600;cursor:pointer;text-decoration:none;color:var(--ink);display:inline-flex;align-items:center;justify-content:center;gap:6px;text-align:center}
+button:hover,.btn:hover{border-color:var(--acc)}.pri{background:var(--acc);color:var(--accink);border-color:var(--acc)}
+.link{border:0;background:none;padding:8px 0;color:var(--acc);text-align:left;justify-content:flex-start}.link:hover{text-decoration:underline}
+input,select,textarea{width:100%;min-height:44px;padding:9px 12px;border:1px solid var(--line);border-radius:8px;background:var(--bg)}textarea{resize:vertical;min-height:76px;display:block}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}a{color:var(--acc)}
+.mute{color:var(--mute);font-size:14px}
+#strip{position:sticky;top:0;z-index:20;background:#ffcf4a;color:#2b1f00;font-size:14px;font-weight:600;padding:6px 16px;text-align:center}
+#app{display:grid;grid-template-columns:236px minmax(0,1fr);min-height:calc(100vh - 33px)}
+#side{background:var(--side);color:#fff;padding:22px 14px;display:flex;flex-direction:column;gap:4px;position:sticky;top:33px;height:calc(100vh - 33px);overflow:auto}
+#side .brand{padding:0 10px 20px;font-weight:800;font-size:20px;line-height:1.15}#side .brand small{display:block;font-weight:400;font-size:14px;margin-top:6px;color:#c6d5f3}
+#side a{color:#fff;text-decoration:none;padding:11px 12px;border-radius:8px;font-weight:600;min-height:44px}#side a:hover{background:#ffffff1f}#side a[aria-current]{background:#fff;color:#0c2d6b}
+#side button{margin-top:auto;background:none;color:#fff;border-color:#ffffff66}#side :focus-visible{outline-color:#fff}
+#bar{display:flex;gap:12px;align-items:center;justify-content:flex-end;padding:12px clamp(16px,3vw,40px);border-bottom:1px solid var(--line)}
+#bar label{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--mute);white-space:nowrap}#bar select{color:var(--ink);width:auto;max-width:100%}
+.seg{display:flex;flex:none}.seg button{border-radius:0;padding:8px 13px}.seg button:first-child{border-radius:8px 0 0 8px;border-right:0}.seg button:last-child{border-radius:0 8px 8px 0}.seg [aria-pressed=true]{background:var(--acc);color:var(--accink);border-color:var(--acc)}
+#menu{display:none;margin-right:auto}#shade{display:none}
+main{padding:clamp(20px,3vw,36px) clamp(16px,3vw,40px) 72px;max-width:1240px;display:grid;gap:28px;align-content:start}
+.head{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:flex-end;justify-content:space-between}.head>div:first-child{flex:1 1 320px}.head p{margin-top:6px;max-width:68ch}.acts{display:flex;flex-wrap:wrap;gap:8px}
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-block:2px solid var(--ink)}.kpis a{padding:16px 18px;color:var(--ink);text-decoration:none;border-left:1px solid var(--line);display:grid;grid-row:span 3;grid-template-rows:subgrid;gap:0;row-gap:2px;align-items:start}.kpis a:first-child{border-left:0;padding-left:0}.kpis b{font-size:44px;line-height:1.1;font-weight:800}.kpis a:hover span:first-child{text-decoration:underline}
+.two{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:36px}.sec{display:grid;gap:12px;align-content:start}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%}th{font-size:14px;color:var(--mute);font-weight:600;text-align:left;padding:8px 10px;border-bottom:1px solid var(--ink);vertical-align:bottom}td{padding:12px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+.heat{border-collapse:separate;border-spacing:3px;table-layout:fixed}.heat th{border:0;text-align:center;padding:6px 2px}.heat th.name{text-align:left;color:var(--ink);vertical-align:middle;font-size:15px;width:26%;background:var(--bg);overflow-wrap:break-word}.heat td{padding:0;border:0}
+.cell{width:100%;min-height:58px;padding:4px 2px;border:0;border-radius:6px;display:grid;gap:0;place-content:center;line-height:1.2;font-size:13px;font-weight:600}.cell b{font-size:20px}.heat tr.ov .cell{min-height:66px}.heat tr.ov .cell b{font-size:25px}
+.weak,.high,.rejected,.overdue{background:var(--rb);color:var(--ri)}.fair,.medium,.review{background:var(--ab);color:var(--ai)}.good,.low,.approved,.done{background:var(--gb);color:var(--gi)}.none,.planned,.draft,.open,.closed,.confirmed,.active,.review_p{background:var(--nb);color:var(--ink)}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:2px 10px;border-radius:99px;font-size:14px;font-weight:600;white-space:nowrap}.chip.high::before,.chip.medium::before,.chip.low::before,.chip.weak::before,.chip.fair::before,.chip.good::before{content:"";width:8px;height:8px;border-radius:50%;background:currentColor}
+.bar{height:12px;background:var(--nb);border-radius:4px;overflow:hidden;display:flex;gap:2px}.bar i{display:block;height:100%;background:var(--acc);border-radius:0 4px 4px 0}.bar .weak,.bar .high{background:var(--rs)}.bar .fair,.bar .medium{background:var(--as)}.bar .good,.bar .low{background:var(--gs)}
+.prow{display:grid;gap:6px;padding:12px 0;border-bottom:1px solid var(--line);color:var(--ink);text-decoration:none}.prow .l{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}.prow:hover b:first-child{text-decoration:underline}
+.arow{display:grid;grid-template-columns:minmax(96px,150px) minmax(0,1fr) auto;gap:12px;align-items:center;font-size:15px}.arow .bar{height:16px}.arow .v{width:118px;text-align:right}.wide .arow .v{width:170px}.pre{white-space:pre}
+.filters{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;align-items:end;background:var(--panel);padding:14px;border-radius:10px}.filters label,.f{display:grid;gap:4px;font-size:14px;font-weight:600}.f small{font-weight:400;color:var(--mute);font-size:14px}.f em{font-style:normal;color:var(--ri);background:var(--rb);padding:4px 8px;border-radius:6px}
+.note{background:var(--panel);padding:12px 14px;border-radius:8px;font-size:15px}
+.hc{display:grid;grid-template-columns:minmax(0,1fr) 310px;gap:32px;align-items:start}.sum{background:var(--panel);border-radius:12px;padding:20px;display:grid;gap:14px;position:sticky;top:50px}.sum .big{font-size:56px;line-height:1;font-weight:800}.sum .arow .v{width:auto}.sum .arow{grid-template-columns:minmax(0,1fr) auto;gap:4px 10px;font-size:14px}.sum .arow .bar{grid-column:1/-1;grid-row:2;height:8px}
+.tabs{display:flex;flex-wrap:wrap;gap:6px}.tabs button{padding:8px 12px;font-size:15px}.tabs [aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.q{padding:20px 0;border-bottom:1px solid var(--line);display:grid;gap:12px}.q legend,.q .t{font-weight:600;font-size:17px;padding:0}.q fieldset{border:0;padding:0;margin:0;display:grid;gap:10px}
+.sc{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}.sc input{position:absolute;opacity:0;width:1px;min-height:0;height:1px;padding:0}.sc label{border:1px solid var(--line);border-radius:8px;padding:6px 2px;text-align:center;cursor:pointer;font-size:13px;line-height:1.25;min-height:56px;display:grid;place-content:center}.sc label b{font-size:18px}.sc label:hover{border-color:var(--acc)}.sc input:checked+label{border:2px solid currentColor}.sc input:focus-visible+label{outline:3px solid var(--acc);outline-offset:2px}.sc input:disabled+label{cursor:not-allowed}
+.q .foot{display:flex;flex-wrap:wrap;gap:4px 16px;align-items:center;justify-content:space-between}
+.item{padding:18px 0;border-bottom:1px solid var(--line);display:grid;grid-template-columns:120px minmax(0,1fr) 190px;gap:10px 22px}.item dl{margin:8px 0 0;display:grid;gap:6px}.item dt{font-size:14px;color:var(--mute);font-weight:600}.item dd{margin:0}.item .side{display:grid;gap:8px;align-content:start;justify-items:start}.item .side select{min-width:0}.id{font-weight:700;font-variant-numeric:tabular-nums}.item .meta{display:flex;flex-wrap:wrap;gap:4px 14px;margin-top:8px}
+dialog{border:0;border-radius:14px;padding:0;width:min(600px,calc(100vw - 24px));max-height:calc(100vh - 40px);background:var(--bg);color:var(--ink);box-shadow:0 20px 60px #0007}dialog::backdrop{background:#0a1225b0}dialog form{padding:24px;display:grid;gap:16px}dialog .pair{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:8px 10px 8px 18px;border-radius:10px;display:flex;gap:14px;align-items:center;z-index:40;max-width:calc(100vw - 32px);width:max-content}#toast button{background:none;color:inherit;border-color:currentColor;min-height:44px;padding:4px 12px}
+.paper{color-scheme:light;background:#fff;color:var(--ink);border:1px solid var(--line);max-width:800px;width:100%;padding:clamp(18px,4vw,40px);margin-inline:auto;display:grid;gap:15px;font-size:14px;line-height:1.4;box-shadow:0 6px 30px #0a122522}.paper h1{font-size:28px}.paper h2{font-size:16px;margin-bottom:6px}.paper .rs{background:#ffcf4a;color:#2b1f00;font-weight:700;padding:5px 10px;font-size:13px}
+.paper .top{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:20px;align-items:start}.paper .top .n{text-align:right}.paper .top .n b{font-size:46px;line-height:1;display:block}.paper .facts{display:flex;flex-wrap:wrap;gap:2px 22px;margin-top:8px}.paper .lead{font-size:16px;line-height:1.45}.paper .cols{display:grid;grid-template-columns:3fr 2fr;gap:28px}.paper .arow{font-size:14px;padding:2px 0}.paper .arow .bar{height:10px}.paper td,.paper th{padding:5px 8px 5px 0;font-size:13px}.paper .chip{font-size:13px;padding:1px 8px}.paper .clamp{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden}.paper ul{margin:0;padding-left:18px}.paper .fine{font-size:13px;color:var(--mute);border-top:1px solid var(--line);padding-top:8px;display:grid;gap:3px}
+.rq{display:grid;gap:3px}.rq div{display:flex;justify-content:space-between;border-bottom:1px solid var(--line);padding:3px 0}
+@media(max-width:1080px){.hc{grid-template-columns:minmax(0,1fr)}.sum{order:-1;position:static}.sum .areas{display:grid;grid-template-columns:1fr 1fr;gap:10px 20px}}
+@media(max-width:900px){#app{display:block}#menu{display:inline-flex}#side{position:fixed;inset:0 auto 0 0;top:0;height:100%;width:270px;z-index:30;visibility:hidden;transform:translateX(-100%)}.nav #side{visibility:visible;transform:none}.nav #shade{display:block;position:fixed;inset:0;background:#0a1225a0;z-index:25}.two{grid-template-columns:minmax(0,1fr)}.item{grid-template-columns:minmax(0,1fr) 180px}.item>.id{grid-column:1/-1}}
+@media(max-width:600px){#bar label span{display:none}#bar{gap:8px}#bar select{width:100%}#bar label{flex:1}.kpis{grid-template-columns:1fr 1fr}.kpis a{padding:12px 12px 12px 0}.kpis a:nth-child(even){padding-left:14px}.kpis a:nth-child(odd){border-left:0}.kpis a:nth-child(n+3){border-top:1px solid var(--line)}.kpis b{font-size:36px}.item{grid-template-columns:minmax(0,1fr)}.heat th.name{font-size:13px;width:92px;padding-inline:0 2px}.heat th{font-size:13px}.cell b{font-size:17px}.heat tr.ov .cell b{font-size:20px}.cell{font-size:13px;letter-spacing:-.02em}.arow{grid-template-columns:104px minmax(0,1fr) auto;gap:8px;font-size:14px}.arow .v{width:104px}.wide .arow{grid-template-columns:minmax(0,1fr) auto}.wide .arow .bar{grid-column:1/-1;grid-row:2}.pre{display:none}.filters{grid-template-columns:1fr 1fr}.filters .wide{grid-column:1/-1}.paper .cols,.paper .top{grid-template-columns:minmax(0,1fr)}.paper .top .n{text-align:left}.sum .areas{grid-template-columns:1fr}
+.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;color:var(--mute);font-weight:600}}
+@media(prefers-reduced-motion:no-preference){#side{transition:transform .18s}.bar i{transition:width .25s}}
+@page{size:A4;margin:12mm}
+@media print{.paper .arow .v{width:118px}:root{color-scheme:light!important}body{background:#fff}#strip,#side,#bar,#toast,#shade,.noprint,.head{display:none!important}#app,main{display:block!important;padding:0;max-width:none;min-height:0}.paper{border:0;box-shadow:none;padding:0;max-width:none;gap:12px;-webkit-print-color-adjust:exact;print-color-adjust:exact}.paper .cols{grid-template-columns:3fr 2fr}.paper .top{grid-template-columns:minmax(0,1fr) auto}.paper .top .n{text-align:right}.paper *{break-inside:avoid}}
+</style></head><body>
+<div id="strip"></div>
+<div id="app"><aside id="side"><div class="brand">System Analysis Portal<small>G3 Digital Sdn Bhd</small></div><nav id="nav" style="display:grid;gap:4px"></nav><button id="reset" data-act="reset"></button></aside><div id="shade" data-act="shade"></div>
+<div><div id="bar"><button id="menu" data-act="menu"></button><label><span id="rl"></span><select id="role"></select></label><div class="seg" role="group" aria-label="Language / Bahasa"><button id="en" data-act="en" lang="en" aria-label="English">EN</button><button id="ms" data-act="ms" lang="ms" aria-label="Bahasa Melayu">BM</button></div></div><main></main></div></div>
+<dialog id="dlg"></dialog><div id="toast" role="status" hidden><span></span><button id="undo" data-act="undo"></button></div>
+<script>
+{
+// ---------- Question bank: [area, question, draft finding, draft recommendation, sample evidence], each [English, Bahasa Melayu] ----------
+const AREAS={
+ bp:['Business process','Proses kerja'],data:['Data','Data'],integ:['Integration','Integrasi'],
+ sec:['Security','Keselamatan'],infra:['Infrastructure','Infrastruktur'],sup:['Support','Sokongan']};
+const QB=[
+['bp',['Are the main work processes documented and up to date?','Adakah proses kerja utama didokumenkan dan dikemas kini?'],['Main work processes are not documented or are out of date','Proses kerja utama tidak didokumenkan atau sudah lapuk'],['Document the current processes and assign an owner to each','Dokumenkan proses semasa dan lantik pemilik bagi setiap proses'],['Process manual provided is four years old and omits online applications','Manual proses yang diberikan berusia empat tahun dan tidak meliputi permohonan dalam talian']],
+['bp',['Does the system cover each step without manual workarounds?','Adakah sistem meliputi setiap langkah tanpa kerja manual tambahan?'],['Staff use manual workarounds outside the system','Kakitangan membuat kerja manual di luar sistem'],['Map the manual steps and decide which ones the system must cover','Petakan langkah manual dan tentukan yang perlu diliputi oleh sistem'],['Three of five users interviewed keep a separate spreadsheet','Tiga daripada lima pengguna yang ditemu bual menyimpan hamparan berasingan']],
+['bp',['Are approval steps and roles clear in the system?','Adakah langkah kelulusan dan peranan jelas dalam sistem?'],['Approval steps are not controlled by the system','Langkah kelulusan tidak dikawal oleh sistem'],['Define an approval matrix and build it into the workflow','Tetapkan matriks kelulusan dan masukkan ke dalam aliran kerja'],['Approvals are given by email; no approval record in the system','Kelulusan diberi melalui e-mel; tiada rekod kelulusan dalam sistem']],
+['bp',['Can managers see the status and delays of each case?','Bolehkah pengurus melihat status dan kelewatan setiap kes?'],['Managers cannot see case status or delays','Pengurus tidak dapat melihat status atau kelewatan kes'],['Add a case status view with ageing alerts','Tambah paparan status kes dengan amaran kelewatan'],null],
+['data',['Is the data complete and accurate enough for daily work?','Adakah data lengkap dan tepat untuk kerja harian?'],['Records are incomplete or inaccurate','Rekod tidak lengkap atau tidak tepat'],['Clean the key records and add entry checks','Bersihkan rekod utama dan tambah semakan kemasukan data'],['18 of 100 sampled records have no contact number','18 daripada 100 rekod sampel tiada nombor telefon']],
+['data',['Is there one agreed source for each main record?','Adakah terdapat satu sumber rasmi bagi setiap rekod utama?'],['The same record is kept in several places','Rekod yang sama disimpan di beberapa tempat'],['Name one master source for each main record','Tetapkan satu sumber induk bagi setiap rekod utama'],['Applicant details are held in two databases with different addresses','Butiran pemohon disimpan dalam dua pangkalan data dengan alamat berbeza']],
+['data',['Are data owners, definitions and retention rules in place?','Adakah pemilik data, takrifan dan tempoh simpanan ditetapkan?'],['Data ownership and retention rules are not defined','Pemilikan data dan peraturan simpanan tidak ditetapkan'],['Appoint data owners and publish a data dictionary','Lantik pemilik data dan terbitkan kamus data'],['No data dictionary could be provided on request','Tiada kamus data dapat diberikan apabila diminta']],
+['data',['Can users produce the reports they need from the system?','Bolehkah pengguna menjana laporan yang diperlukan daripada sistem?'],['Users cannot produce required reports from the system','Pengguna tidak dapat menjana laporan yang diperlukan'],['List the required reports and add self-service reporting','Senaraikan laporan yang diperlukan dan sediakan pelaporan layan diri'],['Monthly report takes about two days to compile by hand','Laporan bulanan mengambil kira-kira dua hari untuk disusun secara manual']],
+['integ',['Does the system exchange data with other systems automatically?','Adakah sistem bertukar data dengan sistem lain secara automatik?'],['Data moves between systems by manual upload','Data dipindahkan antara sistem melalui muat naik manual'],['Replace manual uploads with a managed interface','Gantikan muat naik manual dengan antara muka terurus'],['Payment file is uploaded by hand every morning','Fail bayaran dimuat naik secara manual setiap pagi']],
+['integ',['Are interfaces documented with clear owners?','Adakah antara muka didokumenkan dengan pemilik yang jelas?'],['Interfaces have no documentation or owner','Antara muka tiada dokumentasi atau pemilik'],['Create an interface register with an owner for each link','Wujudkan daftar antara muka dengan pemilik bagi setiap pautan'],['Only one of four interfaces has a specification','Hanya satu daripada empat antara muka mempunyai spesifikasi']],
+['integ',['Are failed data transfers detected and corrected?','Adakah pemindahan data yang gagal dikesan dan dibetulkan?'],['Failed data transfers are not detected','Pemindahan data yang gagal tidak dikesan'],['Add transfer monitoring, alerts and a retry procedure','Tambah pemantauan, amaran dan prosedur cuba semula'],['Users reported a failed transfer that was found nine days later','Pengguna melaporkan pemindahan gagal yang hanya ditemui sembilan hari kemudian']],
+['integ',['Does the system use open and supported interface standards?','Adakah sistem menggunakan piawaian antara muka terbuka yang disokong?'],['Interfaces depend on closed or outdated methods','Antara muka bergantung pada kaedah tertutup atau lapuk'],['Plan a move to supported, documented APIs','Rancang peralihan kepada API yang disokong dan didokumenkan'],['Two links read directly from database tables','Dua pautan membaca terus daripada jadual pangkalan data']],
+['sec',['Are user access rights reviewed regularly?','Adakah hak akses pengguna disemak secara berkala?'],['User access rights are not reviewed regularly','Hak akses pengguna tidak disemak secara berkala'],['Review access every quarter and remove unused accounts','Semak akses setiap suku tahun dan keluarkan akaun tidak aktif'],['Last recorded access review was 20 months ago','Semakan akses terakhir direkodkan 20 bulan lalu']],
+['sec',['Are key actions recorded in an audit log?','Adakah tindakan penting direkodkan dalam log audit?'],['Key actions are not recorded in an audit log','Tindakan penting tidak direkodkan dalam log audit'],['Record create, change, approve and delete actions with user and time','Rekodkan tindakan cipta, ubah, lulus dan padam berserta pengguna dan masa'],['A test change to a record left no log entry','Ubahan ujian pada satu rekod tidak meninggalkan entri log']],
+['sec',['Are security weaknesses tested and fixed on time?','Adakah kelemahan keselamatan diuji dan dibaiki tepat pada masanya?'],['Security weaknesses are not tested or fixed on time','Kelemahan keselamatan tidak diuji atau dibaiki tepat pada masanya'],['Schedule a security assessment and track fixes to closure','Jadualkan penilaian keselamatan dan pantau pembaikan sehingga selesai'],['No security test report exists for the past three years','Tiada laporan ujian keselamatan bagi tempoh tiga tahun lalu']],
+['sec',['Is sensitive data protected in storage and transfer?','Adakah data sensitif dilindungi semasa disimpan dan dipindahkan?'],['Sensitive data is not fully protected','Data sensitif tidak dilindungi sepenuhnya'],['Encrypt sensitive fields and all data transfers','Sulitkan medan sensitif dan semua pemindahan data'],['Exported files containing personal details are not encrypted','Fail eksport yang mengandungi butiran peribadi tidak disulitkan']],
+['infra',['Is the system available when users need it?','Adakah sistem tersedia apabila pengguna memerlukannya?'],['The system is often unavailable during working hours','Sistem kerap tidak tersedia pada waktu bekerja'],['Set an availability target and remove single points of failure','Tetapkan sasaran ketersediaan dan hapuskan titik kegagalan tunggal'],['Helpdesk log shows six outages in the last quarter','Log meja bantuan menunjukkan enam gangguan pada suku lepas']],
+['infra',['Is the response time acceptable at peak hours?','Adakah masa tindak balas memuaskan pada waktu puncak?'],['The system is slow at peak hours','Sistem perlahan pada waktu puncak'],['Measure peak load and tune or scale the slow parts','Ukur beban puncak dan tingkatkan bahagian yang perlahan'],null],
+['infra',['Are backups taken and restore tests carried out?','Adakah sandaran dibuat dan ujian pemulihan dijalankan?'],['Backups are taken but restore is not tested','Sandaran dibuat tetapi pemulihan tidak diuji'],['Run a restore test twice a year and record the result','Jalankan ujian pemulihan dua kali setahun dan rekodkan hasilnya'],['ICT team confirmed that no restore test has been done','Pasukan ICT mengesahkan tiada ujian pemulihan pernah dibuat']],
+['infra',['Are servers, software and licences still supported?','Adakah pelayan, perisian dan lesen masih disokong?'],['Servers or software are no longer supported','Pelayan atau perisian tidak lagi disokong'],['Prepare an upgrade plan for unsupported components','Sediakan pelan naik taraf bagi komponen yang tidak disokong'],null],
+['sup',['Is there a helpdesk with agreed response times?','Adakah terdapat meja bantuan dengan masa respons yang dipersetujui?'],['There is no helpdesk with agreed response times','Tiada meja bantuan dengan masa respons yang dipersetujui'],['Set up a helpdesk process with response targets','Wujudkan proses meja bantuan dengan sasaran respons'],['Users report issues through a chat group; no ticket records','Pengguna melaporkan isu melalui kumpulan sembang; tiada rekod tiket']],
+['sup',['Are system and user manuals complete and current?','Adakah manual sistem dan pengguna lengkap dan terkini?'],['System and user manuals are missing or outdated','Manual sistem dan pengguna tiada atau lapuk'],['Update the manuals and review them after each release','Kemas kini manual dan semak selepas setiap keluaran'],['User manual describes screens that no longer exist','Manual pengguna menerangkan skrin yang tidak lagi wujud']],
+['sup',['Are users trained when they start or when the system changes?','Adakah pengguna dilatih apabila mula bertugas atau apabila sistem berubah?'],['Users do not receive regular training','Pengguna tidak menerima latihan berkala'],['Provide short onboarding and release training','Sediakan latihan ringkas untuk pengguna baharu dan setiap keluaran'],null],
+['sup',['Is there enough skilled staff or vendor support?','Adakah kakitangan mahir atau sokongan vendor mencukupi?'],['Support depends on too few skilled people','Sokongan bergantung pada terlalu sedikit orang yang mahir'],['Train a second support officer and confirm vendor cover','Latih pegawai sokongan kedua dan sahkan liputan vendor'],['One officer handles all system support','Seorang pegawai mengendalikan semua sokongan sistem']]
+].map(([area,q,f,r,e],i)=>({i,area,q,f,r,e}));
+
+// ---------- Sample projects. Dates are day offsets from today so the demo never goes stale. ----------
+const SEED={
+ projects:[
+  {id:'A',name:['Agency A','Agensi A'],system:['Licensing system','Sistem pelesenan'],owner:'an1',status:'review',start:-45,due:12,scores:'323423321233313234333243'},
+  {id:'B',name:['Agency B','Agensi B'],system:['Asset management system','Sistem pengurusan aset'],owner:'an2',status:'active',start:-20,due:33,scores:'433434233314230000000000'},
+  {id:'C',name:['Agency C','Agensi C'],system:['Complaints management system','Sistem pengurusan aduan'],owner:'an1',status:'done',start:-90,due:-14,scores:'443445444344443544545442'},
+  {id:'D',name:['Agency D','Agensi D'],system:['Grant application system','Sistem permohonan geran'],owner:'an2',status:'active',start:-60,due:-3,scores:'231332333432331323231333'},
+  {id:'E',name:['Agency E','Agensi E'],system:['Records management system','Sistem pengurusan rekod'],owner:'pm1',status:'planned',start:10,due:61,scores:'000000000000000000000000'}],
+ gapStatus:{A:{1:'confirmed',4:'confirmed',8:'confirmed',13:'confirmed',15:'confirmed'},C:{23:'closed'},D:{0:'confirmed',2:'confirmed'}},
+ noEvidence:{B:[12],D:[18]},
+ reqs:[
+  ['A',8,['The system shall receive payment data automatically at least once a day','Sistem hendaklah menerima data bayaran secara automatik sekurang-kurangnya sekali sehari'],['Finance user interview','Temu bual pengguna kewangan'],'must','review'],
+  ['A',13,['The system shall record the user, time and old value for every change','Sistem hendaklah merekodkan pengguna, masa dan nilai asal bagi setiap ubahan'],['ICT security interview','Temu bual keselamatan ICT'],'must','approved'],
+  ['A',4,['The system shall reject a record without a valid contact number','Sistem hendaklah menolak rekod tanpa nombor telefon yang sah'],['Data sample review','Semakan sampel data'],'should','review'],
+  ['A',7,['The system shall produce the monthly licence report on request','Sistem hendaklah menjana laporan lesen bulanan apabila diminta'],['Operations workshop','Bengkel operasi'],'should','approved'],
+  ['A',15,['The system shall encrypt every exported file with personal details','Sistem hendaklah menyulitkan setiap fail eksport yang mengandungi butiran peribadi'],['ICT security interview','Temu bual keselamatan ICT'],'must','review'],
+  ['A',null,['The system shall let users change the colour of the menu','Sistem hendaklah membenarkan pengguna menukar warna menu'],['User survey','Tinjauan pengguna'],'could','rejected'],
+  ['B',10,['The system shall alert the ICT team when a data transfer fails','Sistem hendaklah memaklumkan pasukan ICT apabila pemindahan data gagal'],['ICT team interview','Temu bual pasukan ICT'],'must','review'],
+  ['B',6,['The system shall show the owner of each asset record','Sistem hendaklah memaparkan pemilik setiap rekod aset'],['Asset user interview','Temu bual pengguna aset'],'should','draft'],
+  ['C',null,['The system shall send a reference number for every complaint','Sistem hendaklah menghantar nombor rujukan bagi setiap aduan'],['Operations workshop','Bengkel operasi'],'must','approved'],
+  ['C',null,['The system shall show complaints that pass the response target','Sistem hendaklah memaparkan aduan yang melepasi sasaran respons'],['Management interview','Temu bual pengurusan'],'should','approved'],
+  ['C',null,['The system shall accept complaints by fax','Sistem hendaklah menerima aduan melalui faks'],['User survey','Tinjauan pengguna'],'could','rejected'],
+  ['D',2,['The system shall route each grant application through a set approval path','Sistem hendaklah menghantar setiap permohonan geran melalui laluan kelulusan yang ditetapkan'],['Grant officer interview','Temu bual pegawai geran'],'must','approved'],
+  ['D',14,['The system shall pass a security test before each major release','Sistem hendaklah lulus ujian keselamatan sebelum setiap keluaran utama'],['Document review','Semakan dokumen'],'must','review'],
+  ['D',20,['The system shall give each support request a ticket number','Sistem hendaklah memberikan nombor tiket bagi setiap permintaan sokongan'],['Helpdesk workshop','Bengkel meja bantuan'],'should','draft']]
+};
+// ---------- Interface text: key:[English, Bahasa Melayu] ----------
+const T={
+dashboard:['Dashboard','Papan pemuka'],projects:['Projects','Projek'],health:['Health Check','Semakan Kesihatan'],gaps:['Gaps','Jurang'],reqs:['Requirements','Keperluan'],report:['Report','Laporan'],
+strip:['Prototype. Sample data only: no real agency, person or result is shown.','Prototaip. Data sampel sahaja: tiada agensi, individu atau keputusan sebenar.'],
+sample:['Sample data','Data sampel'],viewas:['Demo role','Peranan demo'],analyst:['Analyst','Penganalisis'],pm:['Project Manager','Pengurus Projek'],mgmt:['Management (view only)','Pengurusan (lihat sahaja)'],
+menu:['Menu','Menu'],reset:['Reset sample data','Set semula data sampel'],resetq:['Reset all changes and return to the original sample data?','Padam semua ubahan dan kembali kepada data sampel asal?'],resetok:['Sample data restored','Data sampel dipulihkan'],
+an1:['Analyst 1','Penganalisis 1'],an2:['Analyst 2','Penganalisis 2'],pm1:['Project Manager 1','Pengurus Projek 1'],
+planned:['Planned','Dirancang'],active:['In progress','Sedang berjalan'],review_p:['Under review','Dalam semakan'],done:['Completed','Selesai'],
+weak:['Weak','Lemah'],fair:['Fair','Sederhana'],good:['Good','Baik'],none:['Not scored','Belum dinilai'],
+high:['High','Tinggi'],medium:['Medium','Sederhana'],low:['Low','Rendah'],
+open:['Open','Terbuka'],confirmed:['Confirmed','Disahkan'],closed:['Closed','Ditutup'],
+must:['Must have','Mesti ada'],should:['Should have','Patut ada'],could:['Could have','Boleh ada'],
+draft:['Draft','Draf'],review:['Awaiting review','Menunggu semakan'],approved:['Approved','Diluluskan'],rejected:['Rejected','Ditolak'],
+h1a:['{0} high-risk gaps need action across {1} agencies','{0} jurang berisiko tinggi perlu tindakan di {1} agensi'],h1b:['1 high-risk gap needs action','1 jurang berisiko tinggi perlu tindakan'],h1c:['No high-risk gaps are open','Tiada jurang berisiko tinggi yang terbuka'],
+kActive:['Active assessments','Penilaian aktif'],kActiveN:['of {0} projects','daripada {0} projek'],kAvg:['Average health score','Purata skor kesihatan'],kAvgN:['out of 5, from {0} fully scored projects','daripada 5, bagi {0} projek yang dinilai penuh'],
+kHigh:['High-risk gaps','Jurang berisiko tinggi'],kHighN:['not yet closed','belum ditutup'],kReq:['Requirements awaiting review','Keperluan menunggu semakan'],kReqN:['of {0} recorded','daripada {0} direkodkan'],
+matrix:['Health score by area and project','Skor kesihatan mengikut bidang dan projek'],matrixN:['Average score, 1 to 5. Select a score to open its questions.','Skor purata, 1 hingga 5. Pilih skor untuk membuka soalannya.'],area:['Area','Bidang'],overall:['Overall','Keseluruhan'],
+key:['Weak: below 2.5. Fair: 2.5 to 3.4. Good: 3.5 and above. * Health check not finished.','Lemah: bawah 2.5. Sederhana: 2.5 hingga 3.4. Baik: 3.5 dan ke atas. * Semakan belum selesai.'],
+progress:['Progress by project','Kemajuan mengikut projek'],progressN:['50% questions scored, 25% gaps confirmed or closed, 25% requirements decided.','50% soalan dinilai, 25% jurang disahkan atau ditutup, 25% keperluan diputuskan.'],
+gapsArea:['Unclosed gaps by area','Jurang belum ditutup mengikut bidang'],nogaps:['No gaps','Tiada jurang'],
+due:['Due','Tarikh akhir'],overdue:['Overdue','Lewat'],start:['Start','Mula'],owner:['Owner','Pemilik'],status:['Status','Status'],project:['Project','Projek'],system:['System','Sistem'],agency:['Agency code','Kod agensi'],score:['Health score','Skor kesihatan'],prog:['Progress','Kemajuan'],
+all:['All','Semua'],search:['Search','Cari'],clearf:['Clear filters','Kosongkan tapisan'],shown:['{0} of {1} shown','{0} daripada {1} dipaparkan'],nores:['Nothing matches these filters.','Tiada padanan bagi tapisan ini.'],
+newp:['New project','Projek baharu'],editp:['Edit project','Ubah projek'],save:['Save','Simpan'],cancel:['Cancel','Batal'],del:['Delete','Padam'],edit:['Edit','Ubah'],undo:['Undo','Buat asal'],yes:['Yes, reset','Ya, set semula'],
+agencyHint:['Use a code such as Agency F. Do not enter a real agency name.','Gunakan kod seperti Agensi F. Jangan masukkan nama agensi sebenar.'],
+eReq:['Fill in this field.','Isi medan ini.'],eDate:['The due date must be on or after the start date.','Tarikh akhir mesti pada atau selepas tarikh mula.'],eDone:['This project is at {0}%. It can be completed only at 100%.','Projek ini pada {0}%. Ia hanya boleh diselesaikan pada 100%.'],eDup:['Another project already uses this code.','Projek lain sudah menggunakan kod ini.'],
+back:['All projects','Semua projek'],openhc:['Open health check','Buka semakan kesihatan'],viewgaps:['View gaps','Lihat jurang'],viewreqs:['View requirements','Lihat keperluan'],openrep:['Open report','Buka laporan'],
+qscored:['Questions scored','Soalan dinilai'],ghandled:['Gaps confirmed or closed','Jurang disahkan atau ditutup'],rdecided:['Requirements decided','Keperluan diputuskan'],byarea:['Score by area','Skor mengikut bidang'],
+total:['Total score','Jumlah skor'],ofmax:['of {0} points','daripada {0} mata'],avg:['Average','Purata'],prov:['Provisional: {0} of {1} questions scored','Sementara: {0} daripada {1} soalan dinilai'],full:['All {0} questions scored','Semua {0} soalan dinilai'],
+hcN:['Score 1 or 2 creates a gap automatically.','Skor 1 atau 2 mewujudkan jurang secara automatik.'],show:['Show','Papar'],vall:['All questions','Semua soalan'],vun:['Not scored','Belum dinilai'],vlow:['Scored 1 or 2','Skor 1 atau 2'],
+s1:['Not in place','Tiada'],s2:['Weak','Lemah'],s3:['Partial','Separa'],s4:['Good','Baik'],s5:['Strong','Kukuh'],evid:['Evidence','Bukti'],evidPh:['What did you see, and in which document or interview?','Apakah yang dilihat, dan dalam dokumen atau temu bual mana?'],evidWarn:['Do not enter confidential agency data.','Jangan masukkan data sulit agensi.'],
+clear:['Clear score','Kosongkan skor'],next:['Next area','Bidang seterusnya'],prev:['Previous area','Bidang sebelumnya'],
+gCreated:['{0} created automatically','{0} diwujudkan secara automatik'],gRemoved:['{0} removed because the score is now 3 or above','{0} dikeluarkan kerana skor kini 3 atau lebih'],gClosed:['{0} closed because the score is now 3 or above','{0} ditutup kerana skor kini 3 atau lebih'],gReopen:['{0} reopened','{0} dibuka semula'],gCleared:['Score cleared','Skor dikosongkan'],saved:['Saved','Disimpan'],scoreSaved:['Score saved','Skor disimpan'],
+gapN:['Gaps come from health check scores of 1 or 2. You can also add one by hand.','Jurang terhasil daripada skor 1 atau 2. Anda juga boleh menambahnya sendiri.'],newg:['Add gap','Tambah jurang'],editg:['Edit gap','Ubah jurang'],finding:['Finding','Penemuan'],risk:['Risk level','Tahap risiko'],rec:['Recommendation','Cadangan'],
+auto:['Automatic, scored {0}','Automatik, skor {0}'],manual:['Added by hand','Ditambah sendiri'],noev:['Evidence missing','Bukti belum ada'],mkreq:['Create requirement','Wujudkan keperluan'],autoDel:['This gap follows the health check. Raise its score to remove it.','Jurang ini mengikut semakan kesihatan. Naikkan skornya untuk mengeluarkannya.'],
+reqN:['The analyst drafts and submits. The project manager approves or rejects.','Penganalisis mendraf dan menghantar. Pengurus projek meluluskan atau menolak.'],newr:['Add requirement','Tambah keperluan'],editr:['Edit requirement','Ubah keperluan'],desc:['Description','Keterangan'],source:['Source','Sumber'],sourceHint:['For example: user interview, document review','Contoh: temu bual pengguna, semakan dokumen'],prio:['Priority','Keutamaan'],appr:['Approval status','Status kelulusan'],lgap:['Related gap','Jurang berkaitan'],nogap:['None','Tiada'],submit:['Submit for review','Hantar untuk semakan'],approve:['Approve','Lulus'],reject:['Reject','Tolak'],reopen:['Return to draft','Kembalikan kepada draf'],
+vonly:['Management view: you can look at everything but not change it.','Paparan pengurusan: anda boleh melihat semuanya tetapi tidak boleh mengubahnya.'],locked:['This project is completed and locked. A project manager can reopen it by changing its status.','Projek ini selesai dan dikunci. Pengurus projek boleh membukanya semula dengan menukar status.'],
+print:['Print or save as PDF','Cetak atau simpan sebagai PDF'],dl:['Download print copy','Muat turun salinan cetak'],dlN:['Open the downloaded file and choose Print. It fits one A4 page.','Buka fail yang dimuat turun dan pilih Cetak. Ia muat pada satu halaman A4.'],dlno:['Printing is blocked in this view. Use the standalone file to print.','Cetakan disekat dalam paparan ini. Gunakan fail berasingan untuk mencetak.'],dlok:['Print copy downloaded','Salinan cetak dimuat turun'],
+rTitle:['System Health Check summary','Ringkasan Semakan Kesihatan Sistem'],rDate:['Report date','Tarikh laporan'],rSample:['SAMPLE DATA. Prototype report, not a real assessment.','DATA SAMPEL. Laporan prototaip, bukan penilaian sebenar.'],
+rGaps:['Main gaps','Jurang utama'],rMore:['Showing {0} of {1} unclosed gaps, highest risk first.','Memaparkan {0} daripada {1} jurang belum ditutup, risiko tertinggi dahulu.'],rNoGaps:['No unclosed gaps.','Tiada jurang yang belum ditutup.'],rReq:['Requirements','Keperluan'],rNext:['Next steps','Langkah seterusnya'],
+s_empty:['The health check has not started, so there is no result to report yet.','Semakan kesihatan belum bermula, jadi belum ada keputusan untuk dilaporkan.'],
+s_main:['{0} scores {1} out of 5 ({2}). Lowest score by area: {3} ({4}). Unclosed gaps: {5}, including {6} high risk.','{0} mendapat skor {1} daripada 5 ({2}). Skor bidang terendah: {3} ({4}). Jurang belum ditutup: {5}, termasuk {6} berisiko tinggi.'],
+n_q:['Score the remaining questions ({0}).','Nilai baki soalan ({0}).'],n_h:['Agree an action owner and date for the high-risk gaps: {0}.','Persetujui pemilik tindakan dan tarikh bagi jurang berisiko tinggi: {0}.'],n_e:['Collect missing evidence for: {0}.','Dapatkan bukti yang belum ada bagi: {0}.'],n_c:['Confirm the open findings with the agency ({0}).','Sahkan penemuan terbuka dengan agensi ({0}).'],n_r:['Review the requirements awaiting approval ({0}).','Semak keperluan yang menunggu kelulusan ({0}).'],n_0:['No outstanding actions in this assessment.','Tiada tindakan tertunggak dalam penilaian ini.'],
+rCoi:['Conflict of interest: whether G3 Digital may bid for any follow-on tender is [TO CONFIRM]. Declare this to the agency before work starts.','Konflik kepentingan: sama ada G3 Digital boleh menyertai tender susulan [UNTUK DISAHKAN]. Isytiharkan perkara ini kepada agensi sebelum kerja bermula.'],
+rScale:['Scale 1 to 5. Weak below 2.5, Fair 2.5 to 3.4, Good 3.5 and above.','Skala 1 hingga 5. Lemah bawah 2.5, Sederhana 2.5 hingga 3.4, Baik 3.5 dan ke atas.'],
+close:['Close','Tutup'],lang:['Language','Bahasa']
+};
+// ---------- State. Everything on screen is calculated from S; nothing below stores a total. ----------
+const KEY='sap-prototype-v1',$=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const day=n=>{const d=new Date();d.setDate(d.getDate()+n);return iso(d)},iso=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+let S,undoS=null,toastT;
+const ui={lang:'en',role:'analyst',pid:'A',area:'bp',view:'all',fp:{},fg:{},fr:{}};
+const L=v=>Array.isArray(v)?v[ui.lang==='ms'?1:0]:v??'';               // bilingual sample text or plain typed text
+const t=(k,...a)=>L(T[k]).replace(/\{(\d)\}/g,(_,i)=>a[i]);
+const P=id=>S.projects.find(p=>p.id===id),qs=a=>QB.filter(q=>q.area===a);
+
+// ---------- Calculations ----------
+const mean=a=>a.length?a.reduce((x,y)=>x+y,0)/a.length:null;
+const scored=(p,area)=>QB.filter(q=>(!area||q.area===area)&&p.scores[q.i]).map(q=>p.scores[q.i]);
+const avg=(p,area)=>mean(scored(p,area)),total=p=>scored(p).reduce((a,b)=>a+b,0),isFull=p=>scored(p).length===QB.length;
+const r1=n=>Math.round((n+1e-9)*10)/10,fx=n=>n==null?'–':r1(n).toFixed(1);
+const rag=n=>n==null?'none':r1(n)<2.5?'weak':r1(n)<3.5?'fair':'good';      // banded on the rounded score shown, so label and number always agree
+const gapsOf=p=>S.gaps.filter(g=>g.pid===p.id),reqsOf=p=>S.reqs.filter(r=>r.pid===p.id);
+const live=g=>g.status!=='closed',decided=r=>r.status==='approved'||r.status==='rejected';
+const parts=p=>{const g=gapsOf(p),r=reqsOf(p);return{q:[scored(p).length,QB.length],g:[g.filter(x=>x.status!=='open').length,g.length],r:[r.filter(decided).length,r.length]}};
+const progress=p=>{const x=parts(p),q=x.q[0]/x.q[1],g=x.g[1]?x.g[0]/x.g[1]:isFull(p)?1:0,r=x.r[1]?x.r[0]/x.r[1]:0;return Math.floor((q*.5+g*.25+r*.25)*100+1e-9)};
+const late=p=>p.status!=='done'&&p.due<iso(new Date());
+const evidence=g=>g.q==null?L(g.evidence):L(P(g.pid).notes[g.q]);
+const RK={high:0,medium:1,low:2};
+const canEdit=p=>ui.role!=='mgmt'&&p.status!=='done';
+
+// ---------- Rule: a score of 1 or 2 creates a gap (1 = high risk, 2 = medium risk) ----------
+const nextId=(list,pre)=>{const m=Math.max(0,...list.filter(x=>x.id.startsWith(pre)).map(x=>+x.id.slice(pre.length)));return pre+String(m+1).padStart(2,'0')};
+function setScore(p,qi,v){
+  p.scores[qi]=v;if(v&&p.status==='planned')p.status='active';
+  const i=S.gaps.findIndex(g=>g.pid===p.id&&g.q===qi),g=S.gaps[i],q=QB[qi],low=v===1||v===2,risk=v===1?'high':'medium';
+  if(low&&!g){const id=nextId(S.gaps,`GAP-${p.id}-`);S.gaps.push({id,pid:p.id,q:qi,area:q.area,finding:q.f,rec:q.r,risk,riskSet:false,touched:false,status:'open'});return t('gCreated',id)}
+  if(low){if(!g.riskSet)g.risk=risk;if(g.autoClosed){g.autoClosed=false;g.status='open';return t('gReopen',g.id)}return t('scoreSaved')}
+  if(g){if(!g.touched&&!S.reqs.some(r=>r.gap===g.id)){S.gaps.splice(i,1);return v?t('gRemoved',g.id):t('gCleared')}
+    if(!v)return t('gCleared');if(live(g)){g.status='closed';g.autoClosed=true;return t('gClosed',g.id)}}
+  return v?t('scoreSaved'):t('gCleared');
+}
+function seed(){
+  S={projects:SEED.projects.map(p=>({...p,start:day(p.start),due:day(p.due),scores:Array(QB.length).fill(0),notes:{}})),gaps:[],reqs:[]};
+  SEED.projects.forEach((d,k)=>{const p=S.projects[k];[...d.scores].forEach((c,i)=>{if(+c){setScore(p,i,+c);if(+c<3&&!SEED.noEvidence[p.id]?.includes(i))p.notes[i]=QB[i].e}});
+    for(const[i,s]of Object.entries(SEED.gapStatus[p.id]||{})){const g=S.gaps.find(g=>g.pid===p.id&&g.q===+i);g.status=s;g.touched=true}});
+  for(const[pid,q,desc,source,prio,status]of SEED.reqs)S.reqs.push({id:nextId(S.reqs,`REQ-${pid}-`),pid,desc,source,prio,status,gap:q==null?'':S.gaps.find(g=>g.pid===pid&&g.q===q).id});
+}
+const store=()=>{try{localStorage.setItem(KEY,JSON.stringify({S,ui}))}catch{}};
+function change(fn){const b=JSON.stringify(S),m=fn();store();render();toast(m||t('saved'),b)}
+function toast(m,back){undoS=back||null;$('#toast span').textContent=m;$('#undo').textContent=t('undo');$('#undo').hidden=!back;$('#toast').hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>$('#toast').hidden=true,7000)}
+
+// ---------- Small pieces ----------
+const chip=(c,k=c)=>`<span class="chip ${c}">${esc(t(k))}</span>`,pst=p=>p.status==='review'?'review_p':p.status;
+const date=s=>{const[y,m,d]=s.split('-');return new Date(y,m-1,d).toLocaleDateString(ui.lang==='ms'?'ms-MY':'en-GB',{day:'numeric',month:'short',year:'numeric'})};
+const opts=(list,cur)=>list.map(([v,l])=>`<option value="${esc(v)}"${v===cur?' selected':''}>${esc(l)}</option>`).join('');
+const sel=(id,label,list,cur,at='')=>`<label${/data-pid/.test(at)?' class="wide"':''}>${esc(t(label))}<select id="${id}" ${at}>${opts(list,cur)}</select></label>`;
+const keys=(...k)=>k.map(x=>[x,t(x)]),pOpts=()=>S.projects.map(p=>[p.id,L(p.name)]),aOpts=()=>Object.keys(AREAS).map(a=>[a,L(AREAS[a])]);
+const pick=(id,cur)=>sel(id,'project',S.projects.map(p=>[p.id,`${L(p.name)}: ${L(p.system)}`]),cur,'data-pid');
+const areaBars=p=>Object.keys(AREAS).map(a=>{const n=avg(p,a);return`<div class="arow"><span>${esc(L(AREAS[a]))}</span><div class="bar"><i class="${rag(n)}" style="width:${(n||0)/5*100}%"></i></div><span class="v"><b>${fx(n)}</b> ${esc(t(rag(n)))}</span></div>`}).join('');
+const lockNote=p=>ui.role==='mgmt'?`<p class="note">${esc(t('vonly'))}</p>`:p&&p.status==='done'?`<p class="note">${esc(t('locked'))}</p>`:'';
+const head=(title,sub,acts='')=>`<div class="head"><div><h1>${esc(title)}</h1>${sub?`<p class="mute">${esc(sub)}</p>`:''}</div><div class="acts noprint">${acts}</div></div>`;
+const hit=(q,...f)=>!q||f.join(' ').toLowerCase().includes(q.trim().toLowerCase());
+
+// ---------- Screens ----------
+const V={
+dashboard(){
+  const ps=S.projects,full=ps.filter(isFull),a=mean(full.map(p=>avg(p))),hg=S.gaps.filter(g=>g.risk==='high'&&live(g)),ag=new Set(hg.map(g=>g.pid)).size,act=ps.filter(p=>p.status==='active'||p.status==='review').length,rv=S.reqs.filter(r=>r.status==='review').length;
+  const h=hg.length>1&&ag>1?t('h1a',hg.length,ag):hg.length===1?t('h1b'):hg.length?t('h1a',hg.length,ag).replace('agencies','agency'):t('h1c');
+  const cell=(p,ar)=>{const n=avg(p,ar),c=rag(n),lab=n==null?'–':t(c),part=n!=null&&(ar?scored(p,ar).length<qs(ar).length:!isFull(p));return`<td><button class="cell ${c}" id="c-${p.id}-${ar||'all'}" data-act="cell" data-p="${p.id}" data-a="${ar||'bp'}" aria-label="${esc(L(p.name)+', '+(ar?L(AREAS[ar]):t('overall'))+': '+(n==null?t('none'):fx(n)+' '+t(c)))}"><b>${fx(n)}${part?'*':''}</b>${n==null?'':esc(lab)}</button></td>`};
+  const mx=Math.max(1,...Object.keys(AREAS).map(k=>S.gaps.filter(g=>g.area===k&&live(g)).length));
+  return head(h,'')+
+  `<div class="kpis">
+   <a href="#projects" data-go="active"><span>${esc(t('kActive'))}</span><b id="k-active">${act}</b><span class="mute">${esc(t('kActiveN',ps.length))}</span></a>
+   <a href="#projects" data-go=""><span>${esc(t('kAvg'))}</span><b id="k-avg">${fx(a)}</b><span class="mute">${esc(t('kAvgN',full.length))}</span></a>
+   <a href="#gaps" data-go="high"><span>${esc(t('kHigh'))}</span><b id="k-high">${hg.length}</b><span class="mute">${esc(t('kHighN'))}</span></a>
+   <a href="#requirements" data-go="review"><span>${esc(t('kReq'))}</span><b id="k-req">${rv}</b><span class="mute">${esc(t('kReqN',S.reqs.length))}</span></a></div>
+  <div class="two"><section class="sec"><div><h2>${esc(t('matrix'))}</h2><p class="mute">${esc(t('matrixN'))}</p></div>
+   <div class="scroll"><table class="heat" style="min-width:${ps.length>5?130+ps.length*62+'px':0}"><thead><tr><th class="name">${esc(t('area'))}</th>${ps.map(p=>`<th scope="col">${esc(L(p.name)).replace(/^(Agency|Agensi) (?=\S{1,3}$)/,'<span class="pre">$1 </span>')}</th>`).join('')}</tr></thead><tbody>
+   ${Object.keys(AREAS).map(k=>`<tr><th class="name" scope="row">${esc(L(AREAS[k]))}</th>${ps.map(p=>cell(p,k)).join('')}</tr>`).join('')}
+   <tr class="ov"><th class="name" scope="row">${esc(t('overall'))}</th>${ps.map(p=>cell(p)).join('')}</tr></tbody></table></div><p class="mute">${esc(t('key'))}</p></section>
+  <section class="sec"><div><h2>${esc(t('progress'))}</h2><p class="mute">${esc(t('progressN'))}</p></div><div>${ps.map(p=>`<a class="prow" href="#project-${p.id}"><div class="l"><b>${esc(L(p.name))}</b><b>${progress(p)}%</b></div><div class="bar"><i style="width:${progress(p)}%"></i></div><div class="l mute"><span>${esc(t(pst(p)))}</span><span>${late(p)?chip('overdue'):''} ${esc(t('due'))} ${date(p.due)}</span></div></a>`).join('')}</div></section></div>
+  <section class="sec wide"><h2>${esc(t('gapsArea'))}</h2><p class="acts">${['high','medium','low'].map(k=>chip(k)).join('')}</p>${Object.keys(AREAS).map(k=>{const g=S.gaps.filter(g=>g.area===k&&live(g)),n=r=>g.filter(x=>x.risk===r).length;return`<div class="arow"><span>${esc(L(AREAS[k]))}</span><div class="bar">${['high','medium','low'].map(r=>n(r)?`<i class="${r}" style="width:${n(r)/mx*100}%"></i>`:'').join('')}</div><span class="v">${['high','medium','low'].filter(n).map(r=>`${n(r)} ${esc(t(r))}`).join(', ')||esc(t('nogaps'))}</span></div>`}).join('')}</section>`;
+},
+projects(){
+  const f=ui.fp,list=S.projects.filter(p=>(!f.status||(f.status==='act'?p.status==='active'||p.status==='review':p.status===f.status))&&(!f.owner||p.owner===f.owner)&&hit(f.q,L(p.name),L(p.system),t(p.owner)));
+  return head(t('projects'),t('progressN'),ui.role==='pm'?`<button class="pri" data-act="newp" id="b-newp">${esc(t('newp'))}</button>`:'')+lockNote()+
+  `<div class="filters"><label class="wide">${esc(t('search'))}<input type="search" id="fp-q" data-f="fp.q" value="${esc(f.q)}"></label>${sel('fp-status','status',[['',t('all')],['act',t('kActive')],['planned',t('planned')],['active',t('active')],['review',t('review_p')],['done',t('done')]],f.status||'','data-f="fp.status"')}${sel('fp-owner','owner',[['',t('all')],...keys('an1','an2','pm1')],f.owner||'','data-f="fp.owner"')}<button data-act="clearf" data-k="fp" id="fp-clear">${esc(t('clearf'))}</button></div>
+  <p class="mute" id="count">${esc(t('shown',list.length,S.projects.length))}</p>`+
+  (list.length?`<table class="stack"><thead><tr>${['project','owner','status','due','score','prog'].map(k=>`<th>${esc(t(k))}</th>`).join('')}</tr></thead><tbody>${list.map(p=>`<tr>${[['project',`<a href="#project-${p.id}"><b>${esc(L(p.name))}</b></a><br><span class="mute">${esc(L(p.system))}</span>`],['owner',esc(t(p.owner))],['status',chip(pst(p))],['due',date(p.due)+(late(p)?' '+chip('overdue'):'')],['score',`<b>${fx(avg(p))}</b> ${chip(rag(avg(p)))}`],['prog',progress(p)+'%']].map(([k,c])=>`<td data-l="${esc(t(k))}">${c}</td>`).join('')}</tr>`).join('')}</tbody></table>`:`<p class="note">${esc(t('nores'))}</p>`);
+},
+project(){
+  const p=P(ui.pid),x=parts(p),row=(k,[a,b],w)=>`<div class="arow"><span>${esc(t(k))}</span><div class="bar"><i style="width:${b?a/b*100:0}%"></i></div><span class="v">${a} / ${b} <span class="mute">(${w}%)</span></span></div>`;
+  return `<a class="link noprint" href="#projects">← ${esc(t('back'))}</a>`+head(`${L(p.name)}: ${L(p.system)}`,'',ui.role==='pm'?`<button data-act="editp" id="b-editp">${esc(t('editp'))}</button>`:'')+lockNote(p)+
+  `<div class="kpis"><a href="#health-check"><span>${esc(t('score'))}</span><b>${fx(avg(p))}</b><span>${chip(rag(avg(p)))}</span></a><a href="#gaps" data-go="p"><span>${esc(t('gapsArea').split(/ by | mengikut /)[0])}</span><b>${gapsOf(p).filter(live).length}</b><span class="mute">${gapsOf(p).filter(g=>live(g)&&g.risk==='high').length} ${esc(t('high'))}</span></a><a href="#requirements" data-go="p"><span>${esc(t('reqs'))}</span><b>${reqsOf(p).length}</b><span class="mute">${reqsOf(p).filter(r=>r.status==='review').length} ${esc(t('review').toLowerCase())}</span></a><a href="#report"><span>${esc(t('prog'))}</span><b>${progress(p)}%</b><span>${chip(pst(p))}</span></a></div>
+  <p>${esc(t('owner'))}: <b>${esc(t(p.owner))}</b> &nbsp; ${esc(t('start'))}: <b>${date(p.start)}</b> &nbsp; ${esc(t('due'))}: <b>${date(p.due)}</b> ${late(p)?chip('overdue'):''}</p>
+  <div class="two"><section class="sec"><h2>${esc(t('byarea'))}</h2>${areaBars(p)}</section><section class="sec"><h2>${esc(t('prog'))}: ${progress(p)}%</h2>${row('qscored',x.q,50)}${row('ghandled',x.g,25)}${row('rdecided',x.r,25)}</section></div>
+  <div class="acts"><a class="btn pri" href="#health-check">${esc(t('openhc'))}</a><a class="btn" href="#gaps" data-go="p">${esc(t('viewgaps'))}</a><a class="btn" href="#requirements" data-go="p">${esc(t('viewreqs'))}</a><a class="btn" href="#report">${esc(t('openrep'))}</a></div>`;
+},
+health(){
+  const p=P(ui.pid),ed=canEdit(p),ak=Object.keys(AREAS),n=scored(p).length,list=QB.filter(q=>ui.view==='all'?q.area===ui.area:ui.view==='un'?!p.scores[q.i]:p.scores[q.i]===1||p.scores[q.i]===2),ix=ak.indexOf(ui.area);
+  return head(t('health'),t('hcN'))+lockNote(p)+`<div class="filters">${pick('hc-p',p.id)}${sel('hc-view','show',[['all',t('vall')],['un',t('vun')],['low',t('vlow')]],ui.view,'data-view')}</div>
+  <div class="hc"><div>${ui.view==='all'?`<div class="tabs" role="group" aria-label="${esc(t('area'))}">${ak.map(a=>`<button id="t-${a}" data-act="area" data-a="${a}" aria-pressed="${a===ui.area}">${esc(L(AREAS[a]))} ${scored(p,a).length}/${qs(a).length}</button>`).join('')}</div>`:''}
+  ${list.map(q=>{const v=p.scores[q.i],g=S.gaps.find(g=>g.pid===p.id&&g.q===q.i);return`<div class="q"><fieldset><legend>${q.i+1}. ${esc(L(q.q))}</legend><div class="sc" style="margin-top:10px">${[1,2,3,4,5].map(s=>`<span><input type="radio" name="q${q.i}" id="q${q.i}-${s}" value="${s}" data-score="${q.i}"${v===s?' checked':''}${ed?'':' disabled'}><label for="q${q.i}-${s}" class="${v===s?rag(s):''}"><b>${s}</b>${esc(t('s'+s))}</label></span>`).join('')}</div></fieldset>
+   <label class="f">${esc(t('evid'))}<textarea id="e${q.i}" data-note="${q.i}" rows="2" placeholder="${esc(t('evidPh'))}"${ed?'':' readonly'}>${esc(L(p.notes[q.i]))}</textarea></label>
+   <div class="foot"><span class="mute">${g?`<a href="#gaps" data-gap="${g.id}">${g.id}</a> ${chip(g.risk)} ${esc(t(g.status))}`:esc(t('evidWarn'))}</span>${v&&ed?`<button class="link" id="x${q.i}" data-act="clr" data-q="${q.i}">${esc(t('clear'))}</button>`:''}</div></div>`}).join('')||`<p class="note" style="margin-top:14px">${esc(t('nores'))}</p>`}
+  ${ui.view==='all'?`<div class="acts" style="margin-top:18px">${ix?`<button data-act="area" data-a="${ak[ix-1]}" data-top id="b-prev">${esc(t('prev'))}</button>`:''}${ix<5?`<button class="pri" data-act="area" data-a="${ak[ix+1]}" data-top id="b-next">${esc(t('next'))}</button>`:`<a class="btn pri" href="#report">${esc(t('openrep'))}</a>`}</div>`:''}</div>
+  <aside class="sum"><div><h2>${esc(t('total'))}</h2><span class="big" id="tot">${total(p)}</span> ${esc(t('ofmax',n*5))}</div><p>${esc(t('avg'))}: <b id="av">${fx(avg(p))}</b> / 5 ${chip(rag(avg(p)))}</p><p class="mute">${esc(n===QB.length?t('full',n):t('prov',n,QB.length))}</p><div class="areas sec">${areaBars(p)}</div><a href="#gaps" data-go="p">${esc(t('viewgaps'))} (${gapsOf(p).filter(live).length})</a></aside></div>`;
+},
+gaps(){
+  const f=ui.fg,list=S.gaps.filter(g=>(!f.p||g.pid===f.p)&&(!f.area||g.area===f.area)&&(!f.risk||g.risk===f.risk)&&(!f.status||(f.status==='live'?live(g):g.status===f.status))&&hit(f.q,g.id,L(g.finding),L(g.rec),evidence(g))).sort((a,b)=>live(b)-live(a)||RK[a.risk]-RK[b.risk]||(a.id<b.id?-1:1));
+  return head(t('gaps'),t('gapN'),ui.role!=='mgmt'?`<button class="pri" data-act="newg" id="b-newg">${esc(t('newg'))}</button>`:'')+lockNote()+
+  `<div class="filters"><label class="wide">${esc(t('search'))}<input type="search" id="fg-q" data-f="fg.q" value="${esc(f.q)}"></label>${sel('fg-p','project',[['',t('all')],...pOpts()],f.p||'','data-f="fg.p"')}${sel('fg-area','area',[['',t('all')],...aOpts()],f.area||'','data-f="fg.area"')}${sel('fg-risk','risk',[['',t('all')],...keys('high','medium','low')],f.risk||'','data-f="fg.risk"')}${sel('fg-status','status',[['',t('all')],['live',t('kHighN')[0].toUpperCase()+t('kHighN').slice(1)],...keys('open','confirmed','closed')],f.status||'','data-f="fg.status"')}<button data-act="clearf" data-k="fg" id="fg-clear">${esc(t('clearf'))}</button></div>
+  <p class="mute" id="count">${esc(t('shown',list.length,S.gaps.length))}</p><div>${list.map(g=>{const p=P(g.pid),ed=canEdit(p),e=evidence(g);return`<article class="item" id="${g.id}"><div class="id">${g.id}<br><span class="mute">${esc(L(p.name))}</span></div><div><h3>${esc(L(g.finding))}</h3><dl><div><dt>${esc(t('evid'))}</dt><dd>${e?esc(e):chip('medium','noev')}</dd></div><div><dt>${esc(t('rec'))}</dt><dd>${esc(L(g.rec))}</dd></div></dl><p class="meta mute"><span>${esc(L(AREAS[g.area]))}</span><span>${esc(g.q==null?t('manual'):t('auto',p.scores[g.q]||'–'))}</span></p></div><div class="side">${chip(g.risk)}${ed?`<label class="f" style="width:100%">${esc(t('status'))}<select id="gs-${g.id}" data-gs="${g.id}">${opts(keys('open','confirmed','closed'),g.status)}</select></label><button id="ge-${g.id}" data-act="editg" data-id="${g.id}">${esc(t('edit'))}</button><button class="link" id="gr-${g.id}" data-act="g2r" data-id="${g.id}">${esc(t('mkreq'))}</button>`:chip(g.status)}</div></article>`}).join('')||`<p class="note">${esc(t('nores'))}</p>`}</div>`;
+},
+requirements(){
+  const f=ui.fr,list=S.reqs.filter(r=>(!f.p||r.pid===f.p)&&(!f.prio||r.prio===f.prio)&&(!f.status||r.status===f.status)&&hit(f.q,r.id,L(r.desc),L(r.source),r.gap)),b=(a,r,k,c='')=>`<button class="${c}" id="r-${a}-${r.id}" data-act="rs" data-s="${a}" data-id="${r.id}">${esc(t(k))}</button>`;
+  return head(t('reqs'),t('reqN'),ui.role!=='mgmt'?`<button class="pri" data-act="newr" id="b-newr">${esc(t('newr'))}</button>`:'')+lockNote()+
+  `<div class="filters"><label class="wide">${esc(t('search'))}<input type="search" id="fr-q" data-f="fr.q" value="${esc(f.q)}"></label>${sel('fr-p','project',[['',t('all')],...pOpts()],f.p||'','data-f="fr.p"')}${sel('fr-prio','prio',[['',t('all')],...keys('must','should','could')],f.prio||'','data-f="fr.prio"')}${sel('fr-status','appr',[['',t('all')],...keys('draft','review','approved','rejected')],f.status||'','data-f="fr.status"')}<button data-act="clearf" data-k="fr" id="fr-clear">${esc(t('clearf'))}</button></div>
+  <p class="mute" id="count">${esc(t('shown',list.length,S.reqs.length))}</p><div>${list.map(r=>{const p=P(r.pid),ed=canEdit(p),pm=ui.role==='pm';return`<article class="item"><div class="id">${r.id}<br><span class="mute">${esc(L(p.name))}</span></div><div><h3>${esc(L(r.desc))}</h3><p class="meta"><span><span class="mute">${esc(t('source'))}:</span> ${esc(L(r.source))}</span><span><span class="mute">${esc(t('prio'))}:</span> <b>${esc(t(r.prio))}</b></span>${r.gap?`<span><span class="mute">${esc(t('lgap'))}:</span> <a href="#gaps" data-gap="${r.gap}">${r.gap}</a></span>`:''}</p></div><div class="side">${chip(r.status)}${ed?(r.status==='draft'?b('review',r,'submit'):'')+(pm&&r.status==='review'?`<div class="acts">${b('approved',r,'approve','pri')}${b('rejected',r,'reject')}</div>`:'')+(pm&&decided(r)?b('draft',r,'reopen'):'')+(decided(r)?'':`<button class="link" id="re-${r.id}" data-act="editr" data-id="${r.id}">${esc(t('edit'))}</button>`):''}</div></article>`}).join('')||`<p class="note">${esc(t('nores'))}</p>`}</div>`;
+},
+report(){
+  const p=P(ui.pid);return head(t('report'),window.claude?.use?t('dlN'):'',`<button class="pri" data-act="print" id="b-print">${esc(t(window.claude?.use?'dl':'print'))}</button>`)+`<div class="filters noprint">${pick('rp-p',p.id)}</div>`+paper(p);
+}};
+function paper(p){
+  const n=scored(p).length,g=gapsOf(p).filter(live).sort((a,b)=>RK[a.risk]-RK[b.risk]||(a.id<b.id?-1:1)),hi=g.filter(x=>x.risk==='high'),r=reqsOf(p),cnt=s=>r.filter(x=>x.status===s).length,top=g.slice(0,5);
+  const ranked=Object.keys(AREAS).filter(a=>avg(p,a)!=null).sort((a,b)=>avg(p,a)-avg(p,b)),ids=a=>a.slice(0,4).map(x=>x.id).join(', ')+(a.length>4?` +${a.length-4}`:''),noE=g.filter(x=>!evidence(x)),op=g.filter(x=>x.status==='open').length;
+  const nx=[n<QB.length&&t('n_q',QB.length-n),hi.length&&t('n_h',ids(hi)),noE.length&&t('n_e',ids(noE)),op&&t('n_c',op),cnt('review')&&t('n_r',cnt('review'))].filter(Boolean);
+  return`<article class="paper" id="paper"><div class="rs">${esc(t('rSample'))}</div><div class="top"><div><h1>${esc(t('rTitle'))}</h1><p style="font-size:17px;font-weight:600;margin-top:4px">${esc(L(p.name))}: ${esc(L(p.system))}</p><div class="facts"><span>${esc(t('owner'))}: ${esc(t(p.owner))}</span><span>${esc(t('status'))}: ${esc(t(pst(p)))}</span><span>${esc(t('rDate'))}: ${date(iso(new Date()))}</span></div></div><div class="n"><b>${fx(avg(p))}</b>${chip(rag(avg(p)))}<div style="margin-top:4px">${esc(t('total'))} ${total(p)} / ${n*5}</div></div></div>
+  <p class="lead">${esc(n?t('s_main',L(p.name),fx(avg(p)),t(rag(avg(p))),ranked.filter(a=>fx(avg(p,a))===fx(avg(p,ranked[0]))).map(a=>L(AREAS[a])).join(', '),fx(avg(p,ranked[0])),g.length,hi.length):t('s_empty'))}${n&&n<QB.length?' '+esc(t('prov',n,QB.length))+'.':''}</p>
+  <div class="cols"><section><h2>${esc(t('byarea'))}</h2>${areaBars(p)}</section><section><h2>${esc(t('rReq'))} (${r.length})</h2><div class="rq">${['approved','review','draft','rejected'].map(s=>`<div><span>${esc(t(s))}</span><b>${cnt(s)}</b></div>`).join('')}</div></section></div>
+  <section><h2>${esc(t('rGaps'))}</h2>${top.length?`<table class="stack"><thead><tr>${['ID',t('finding'),t('risk'),t('rec')].map(x=>`<th>${esc(x)}</th>`).join('')}</tr></thead><tbody>${top.map(x=>`<tr><td data-l="ID" style="white-space:nowrap">${x.id}</td><td data-l="${esc(t('finding'))}"><span class="clamp">${esc(L(x.finding))}</span></td><td data-l="${esc(t('risk'))}">${chip(x.risk)}</td><td data-l="${esc(t('rec'))}"><span class="clamp">${esc(L(x.rec))}</span></td></tr>`).join('')}</tbody></table><p class="mute" style="margin-top:6px;font-size:13px">${esc(t('rMore',top.length,g.length))}</p>`:`<p>${esc(t(n?'rNoGaps':'s_empty'))}</p>`}</section>
+  <section><h2>${esc(t('rNext'))}</h2><ul>${(nx.length?nx:[t('n_0')]).map(x=>`<li>${esc(x)}</li>`).join('')}</ul></section>
+  <div class="fine"><span>${esc(t('rScale'))}</span><span>${esc(t('rCoi'))}</span><span>G3 Digital Sdn Bhd, System Analysis Portal</span></div></article>`;
+}
+
+// ---------- Forms (one dialog, drawn for the record being edited) ----------
+let F=null;
+const fld=(k,label,html,hint)=>`<label class="f">${esc(t(label))}${html}${hint?`<small>${esc(t(hint))}</small>`:''}<em id="err-${k}" hidden></em></label>`;
+const inp=(k,v,type='text')=>`<input id="f-${k}" name="${k}" type="${type}" value="${esc(v)}" maxlength="120">`,area=(k,v)=>`<textarea id="f-${k}" name="${k}" maxlength="400">${esc(v)}</textarea>`,slc=(k,o,v,at='')=>`<select id="f-${k}" name="${k}" ${at}>${opts(o,v)}</select>`;
+const editable=()=>S.projects.filter(canEdit).map(p=>[p.id,L(p.name)]);
+const gapOpts=pid=>[['',t('nogap')],...S.gaps.filter(g=>g.pid===pid).map(g=>[g.id,g.id])];
+function form(kind,rec){
+  F={kind,rec};let title,b,del='';
+  if(kind==='p'){const code=newCode();title=rec?'editp':'newp';b=fld('name','agency',inp('name',rec?L(rec.name):(ui.lang==='ms'?'Agensi ':'Agency ')+code),'agencyHint')+fld('system','system',inp('system',L(rec?.system)))+`<div class="pair">${fld('owner','owner',slc('owner',keys('an1','an2','pm1'),rec?.owner||'an1'))}${fld('status','status',slc('status',[['planned',t('planned')],['active',t('active')],['review',t('review_p')],['done',t('done')]],rec?.status||'planned'))}${fld('start','start',inp('start',rec?.start||day(0),'date'))}${fld('due','due',inp('due',rec?.due||day(30),'date'))}</div>`}
+  if(kind==='g'){title=rec?'editg':'newg';b=(rec?'':`<div class="pair">${fld('pid','project',slc('pid',editable(),editable().some(x=>x[0]===ui.fg.p)?ui.fg.p:''))}${fld('area','area',slc('area',aOpts()))}</div>`)+fld('finding','finding',area('finding',L(rec?.finding)))+fld('evidence','evid',area('evidence',rec?evidence(rec):''),'evidWarn')+fld('rec','rec',area('rec',L(rec?.rec)))+`<div class="pair">${fld('risk','risk',slc('risk',keys('high','medium','low'),rec?.risk||'medium'))}${fld('status','status',slc('status',keys('open','confirmed','closed'),rec?.status||'open'))}</div>`;if(rec)del=rec.q==null?1:`<p class="mute">${esc(t('autoDel'))}</p>`}
+  if(kind==='r'){const r=rec||{},isNew=!r.id,pid=r.pid||editable().find(x=>x[0]===ui.fr.p)?.[0]||editable()[0]?.[0];title=isNew?'newr':'editr';b=(isNew?fld('pid','project',slc('pid',editable(),pid,'data-rpid')):'')+fld('desc','desc',area('desc',L(r.desc)))+fld('source','source',inp('source',L(r.source)),'sourceHint')+`<div class="pair">${fld('prio','prio',slc('prio',keys('must','should','could'),r.prio||'should'))}${fld('gap','lgap',slc('gap',gapOpts(pid),r.gap||''))}</div>`;if(!isNew)del=1}
+  const d=$('#dlg');d.innerHTML=`<form novalidate><h2>${esc(t(title))}${rec?.id&&kind!=='p'?' '+rec.id:''}</h2>${b}${typeof del==='string'?del:''}<div class="acts"><button class="pri" id="f-save">${esc(t('save'))}</button><button type="button" data-act="close" id="f-cancel">${esc(t('cancel'))}</button>${del===1?`<button type="button" data-act="del" id="f-del" style="margin-left:auto">${esc(t('del'))}</button>`:''}</div></form>`;d.showModal();
+}
+const newCode=()=>{for(let i=0;i<26;i++){const c=String.fromCharCode(65+i);if(!P(c))return c}let n=27;while(P('P'+n))n++;return'P'+n};
+const keep=(old,v)=>L(old)===v?old:v;                                    // unchanged sample text keeps both languages
+function submit(e){
+  e.preventDefault();if(!F)return;const v=Object.fromEntries([...new FormData(e.target)].map(([k,x])=>[k,x.trim()])),err={},{kind,rec}=F;
+  for(const k of{p:['name','system','start','due'],g:['finding','rec'],r:['desc','source']}[kind])if(!v[k])err[k]=t('eReq');
+  if(kind==='p'){if(v.start&&v.due&&v.due<v.start)err.due=t('eDate');if(S.projects.some(p=>p!==rec&&[].concat(p.name).some(n=>n.toLowerCase()===v.name.toLowerCase())))err.name=t('eDup');const pr=rec?progress(rec):0;if(v.status==='done'&&pr<100)err.status=t('eDone',pr)}
+  $('#dlg').querySelectorAll('em').forEach(x=>{const k=x.id.slice(4);x.hidden=!err[k];x.textContent=err[k]||'';$('#f-'+k)?.setAttribute('aria-invalid',!!err[k])});
+  const first=Object.keys(err)[0];if(first){$('#f-'+first).focus();return}
+  $('#dlg').close();
+  change(()=>{
+    if(kind==='p'){const o={...v,name:keep(rec?.name,v.name),system:keep(rec?.system,v.system)};if(rec)Object.assign(rec,o);else{const id=newCode();S.projects.push({id,...o,scores:Array(QB.length).fill(0),notes:{}});ui.pid=id;ui.fp={}}}
+    if(kind==='g'){if(rec){if(v.risk!==rec.risk)rec.riskSet=true;if(rec.status!==v.status)rec.autoClosed=false;Object.assign(rec,{finding:keep(rec.finding,v.finding),rec:keep(rec.rec,v.rec),risk:v.risk,status:v.status,touched:true});if(rec.q==null)rec.evidence=v.evidence;else{const n=P(rec.pid).notes;n[rec.q]=keep(n[rec.q],v.evidence)}}else S.gaps.push({id:nextId(S.gaps,`GAP-${v.pid}-`),q:null,touched:true,...v}),ui.fg={p:v.pid}}
+    if(kind==='r'){if(rec?.id)Object.assign(rec,{desc:keep(rec.desc,v.desc),source:keep(rec.source,v.source),prio:v.prio,gap:v.gap});else{S.reqs.push({id:nextId(S.reqs,`REQ-${v.pid}-`),status:'draft',...v});ui.fr={p:v.pid}}}
+  });
+  if(kind==='p'&&!rec)location.hash='project-'+ui.pid;if(kind==='r'&&!rec?.id&&location.hash!=='#requirements')location.hash='requirements';
+}
+
+// ---------- Drawing and routing ----------
+const NAV=[['dashboard','dashboard'],['projects','projects'],['health-check','health'],['gaps','gaps'],['requirements','reqs'],['report','report']];
+function route(){const h=location.hash.slice(1);if(h.startsWith('project-')&&P(h.slice(8))){ui.pid=h.slice(8);return'project'}return h==='health-check'?'health':NAV.some(n=>n[0]===h)?h:'dashboard'}
+function render(){
+  if(!P(ui.pid))ui.pid=S.projects[0].id;const r=route(),a=document.activeElement,id=a?.id,s=a?.selectionStart;
+  document.documentElement.lang=ui.lang;$('#strip').textContent=t('strip');$('#menu').textContent=t('menu');$('#rl').textContent=t('viewas');$('#role').innerHTML=opts(keys('analyst','pm','mgmt'),ui.role);$('#role').setAttribute('aria-label',t('viewas'));$('#reset').textContent=t('reset');
+  $('#en').setAttribute('aria-pressed',ui.lang==='en');$('#ms').setAttribute('aria-pressed',ui.lang==='ms');
+  $('#nav').innerHTML=NAV.map(([h,k])=>`<a href="#${h}"${h===(r==='health'?'health-check':r==='project'?'projects':r)?' aria-current="page"':''}>${esc(t(k))}</a>`).join('');
+  $('main').innerHTML=V[r]();
+  if(id&&!a.isConnected){const e=document.getElementById(id);if(e){e.focus({preventScroll:true});if(s!=null&&e.type!=='radio')try{e.setSelectionRange(s,s)}catch{}}}
+}
+async function doPrint(){
+  if(!window.claude?.use)return window.print();
+  const d=await window.claude.use('downloads');if(!d)return toast(t('dlno'));
+  const html=`<!DOCTYPE html><html lang="${ui.lang}"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>${esc(t('rTitle'))}</title><style>${$('style').textContent}</style><body style="padding:16px">${$('#paper').outerHTML}<script>onload=()=>print()<\/script></body></html>`;
+  try{await d.save({filename:`health-check-report-${ui.pid}-sample.html`,data:new Blob([html],{type:'text/html'})});toast(t('dlok'))}catch{toast(t('dlno'))}
+}
+const ACT={
+  cell:d=>{ui.pid=d.p;ui.area=d.a;ui.view='all';location.hash='health-check'},area:d=>{ui.area=d.a;store();render();if('top'in d)scrollTo(0,0)},
+  clr:d=>change(()=>setScore(P(ui.pid),+d.q,0)),clearf:d=>{ui[d.k]={};store();render()},
+  newp:()=>form('p'),editp:()=>form('p',P(ui.pid)),newg:()=>form('g'),editg:d=>form('g',S.gaps.find(g=>g.id===d.id)),newr:()=>form('r'),editr:d=>form('r',S.reqs.find(r=>r.id===d.id)),
+  g2r:d=>{const g=S.gaps.find(g=>g.id===d.id);form('r',{pid:g.pid,gap:g.id,source:T.health.map((h,i)=>h+' '+g.id),prio:g.risk==='high'?'must':'should'})},
+  rs:d=>change(()=>{const r=S.reqs.find(r=>r.id===d.id);r.status=d.s;return`${r.id}: ${t(d.s)}`}),
+  del:()=>{const{kind,rec}=F;$('#dlg').close();change(()=>{if(kind==='g'){S.gaps=S.gaps.filter(g=>g!==rec);S.reqs.forEach(r=>{if(r.gap===rec.id)r.gap=''})}else S.reqs=S.reqs.filter(r=>r!==rec)})},
+  close:()=>$('#dlg').close(),print:doPrint,
+  reset:()=>{F=null;$('#dlg').innerHTML=`<form><h2>${esc(t('reset'))}</h2><p>${esc(t('resetq'))}</p><div class="acts"><button type="button" class="pri" data-act="resetyes" id="f-yes">${esc(t('yes'))}</button><button type="button" data-act="close">${esc(t('cancel'))}</button></div></form>`;$('#dlg').showModal()},
+  resetyes:()=>{$('#dlg').close();Object.assign(ui,{pid:'A',area:'bp',view:'all',fp:{},fg:{},fr:{}});seed();store();document.body.classList.remove('nav');location.hash='dashboard';render();toast(t('resetok'))},
+  undo:()=>{if(undoS){S=JSON.parse(undoS);undoS=null;store();$('#toast').hidden=true;render()}},menu:()=>{document.body.classList.toggle('nav');$('#nav a')?.focus()},shade:()=>document.body.classList.remove('nav'),
+  en:()=>{ui.lang='en';store();render()},ms:()=>{ui.lang='ms';store();render()}
+};
+document.addEventListener('click',e=>{
+  const a=e.target.closest('a[href^="#"]');
+  if(a){document.body.classList.remove('nav');const g=a.dataset.go,h=a.hash;if(a.dataset.gap)ui.fg={q:a.dataset.gap};else if(g==='p')ui[h==='#gaps'?'fg':'fr']={p:ui.pid};else if(g==='high')ui.fg={risk:'high',status:'live'};else if(g==='review')ui.fr={status:'review'};else if(g==='active')ui.fp={status:'act'};else if(g==='')ui.fp={};store();if(h===location.hash)render()}
+  const b=e.target.closest('[data-act]');if(b)ACT[b.dataset.act](b.dataset);
+});
+document.addEventListener('change',e=>{const el=e.target,d=el.dataset;
+  if(d.score)change(()=>setScore(P(ui.pid),+d.score,+el.value));
+  else if('gs'in d)change(()=>{const g=S.gaps.find(g=>g.id===d.gs);g.status=el.value;g.touched=true;g.autoClosed=false;return`${g.id}: ${t(g.status)}`});
+  else if('pid'in d){ui.pid=el.value;store();render()}else if('view'in d){ui.view=el.value;store();render()}
+  else if('rpid'in d)$('#f-gap').innerHTML=opts(gapOpts(el.value),'');
+  else if(el.id==='role'){ui.role=el.value;store();render()}
+  else if(d.f&&el.tagName==='SELECT')setF(d.f,el.value)});
+document.addEventListener('input',e=>{const d=e.target.dataset;if('note'in d){P(ui.pid).notes[d.note]=e.target.value.trim();undoS=null;$('#undo').hidden=true;store()}else if(d.f&&e.target.tagName==='INPUT')setF(d.f,e.target.value)});
+const setF=(k,v)=>{const[a,b]=k.split('.');ui[a][b]=v;store();render()};
+$('#dlg').addEventListener('submit',submit);
+document.addEventListener('keydown',e=>{if(e.key==='Escape')document.body.classList.remove('nav')});
+addEventListener('hashchange',()=>{render();scrollTo(0,0)});
+try{const x=JSON.parse(localStorage.getItem(KEY));if(x?.S?.projects?.length){S=x.S;Object.assign(ui,x.ui)}}catch{}
+if(!S)seed();
+render();
+}
+</script></body></html>
